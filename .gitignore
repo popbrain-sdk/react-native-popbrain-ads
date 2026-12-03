@@ -1,0 +1,16 @@
+node_modules/
+*.tgz
+
+# Android
+android/build/
+android/.gradle/
+android/.cxx/
+android/local.properties
+
+# iOS
+ios/build/
+ios/Pods/
+
+# misc
+.DS_Store
+*.log

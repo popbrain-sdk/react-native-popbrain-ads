@@ -1,0 +1,34 @@
+{
+  "name": "react-native-popbrain-ads",
+  "version": "3.0.0",
+  "description": "React Native wrapper for the Popbrain Ads install-attribution SDK (Android).",
+  "main": "src/index.tsx",
+  "react-native": "src/index.tsx",
+  "types": "src/index.tsx",
+  "files": [
+    "src",
+    "android",
+    "ios",
+    "react-native-popbrain-ads.podspec",
+    "!android/build",
+    "!android/.gradle",
+    "README.md"
+  ],
+  "keywords": [
+    "react-native",
+    "android",
+    "popbrain",
+    "ads",
+    "attribution",
+    "install-referrer"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/popbrain-sdk/react-native-popbrain-ads.git"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "react": "*",
+    "react-native": "*"
+  }
+}
