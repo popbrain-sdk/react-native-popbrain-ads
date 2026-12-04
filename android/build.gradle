@@ -33,5 +33,5 @@ repositories {
 
 dependencies {
   implementation "com.facebook.react:react-android"
-  implementation "com.github.popbrain-sdk:PopbrainAdsSdk:3.0.0"
+  implementation "com.github.popbrain-sdk:PopbrainAdsSdk:3.0.1"
 }
