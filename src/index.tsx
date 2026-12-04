@@ -37,6 +37,17 @@ export function getClickId(): Promise<string | null> {
   return Popbrain.getClickId();
 }
 
+/**
+ * Manually set attribution when the clickId does not come from the Play
+ * Install Referrer (e.g. a deferred deep link or your own attribution).
+ * clickId must be a 24-char Popbrain click id; invalid ids are ignored.
+ * Any events queued before this are flushed once a valid clickId is set.
+ */
+export function initAnalytics(clickId: string, advertiserId?: string): void {
+  if (Platform.OS !== 'android') return;
+  Popbrain.initAnalytics(clickId, advertiserId ?? null);
+}
+
 /** Override the advertiser id (optional; defaults to the app's own value). */
 export function setAdvertiserId(advertiserId: string): void {
   if (Platform.OS !== 'android') return;
@@ -49,4 +60,10 @@ export function setLoggingEnabled(enabled: boolean): void {
   Popbrain.setLoggingEnabled(enabled);
 }
 
-export default { trackEvent, getClickId, setAdvertiserId, setLoggingEnabled };
+export default {
+  trackEvent,
+  getClickId,
+  initAnalytics,
+  setAdvertiserId,
+  setLoggingEnabled,
+};

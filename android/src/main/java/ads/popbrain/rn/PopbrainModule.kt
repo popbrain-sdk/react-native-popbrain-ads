@@ -1,6 +1,7 @@
 package ads.popbrain.rn
 
 import ads.popbrain.sdk.PopbrainAdsSDK
+import ads.popbrain.sdk.PopbrainAnalyticsManager
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
@@ -22,6 +23,11 @@ class PopbrainModule(context: ReactApplicationContext) : ReactContextBaseJavaMod
   @ReactMethod
   fun getClickId(promise: Promise) {
     promise.resolve(PopbrainAdsSDK.getClickId())
+  }
+
+  @ReactMethod
+  fun initAnalytics(clickId: String, advertiserId: String?) {
+    PopbrainAnalyticsManager.initAnalytics(clickId, advertiserId)
   }
 
   @ReactMethod

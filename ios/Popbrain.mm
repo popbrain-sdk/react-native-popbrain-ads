@@ -10,6 +10,8 @@
 
 RCT_EXPORT_METHOD(trackEvent:(NSString *)eventName params:(NSDictionary *)params) {}
 
+RCT_EXPORT_METHOD(initAnalytics:(NSString *)clickId advertiserId:(NSString *)advertiserId) {}
+
 RCT_EXPORT_METHOD(setAdvertiserId:(NSString *)advertiserId) {}
 
 RCT_EXPORT_METHOD(setLoggingEnabled:(BOOL)enabled) {}

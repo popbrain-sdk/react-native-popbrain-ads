@@ -49,6 +49,10 @@ const clickId = await Popbrain.getClickId();
 
 // (Optional) override the advertiser id.
 Popbrain.setAdvertiserId('your-advertiser-id');
+
+// (Optional) manual attribution — when the clickId does NOT come from the
+// Play Install Referrer (e.g. a deferred deep link or your own attribution).
+Popbrain.initAnalytics('65a1b2c3d4e5f60718293a4b', 'your-advertiser-id');
 ```
 
 ### API
@@ -57,6 +61,7 @@ Popbrain.setAdvertiserId('your-advertiser-id');
 | --- | --- | --- |
 | `trackEvent(eventName, params?)` | `void` | `eventName`: 2–40 letters/digits/underscore. `params` values must be string / number / boolean — nested objects & arrays are dropped. |
 | `getClickId()` | `Promise<string \| null>` | 24-char click id, or `null` for organic installs. |
+| `initAnalytics(clickId, advertiserId?)` | `void` | Manually set attribution when the clickId is not from the Play Install Referrer. `clickId` must be 24-char; invalid ids are ignored. Flushes any queued events. |
 | `setAdvertiserId(id)` | `void` | Optional; defaults to the app's own value. |
 | `setLoggingEnabled(enabled)` | `void` | Debug logging on/off. |
 
@@ -64,32 +69,35 @@ On iOS all methods are no-ops and `getClickId()` resolves to `null`.
 
 ## Play Store URL for your Popbrain campaign
 
-The SDK captures attribution only from the Install Referrer that Google Play
-passes to the app. Google Play forwards **only the `referrer` query parameter**
-of your store URL — nothing else.
+The SDK attributes an install only if the Popbrain `clickId` reaches the app.
+Google Play forwards **only the `referrer` parameter** of the store link, so your
+campaign's target URL must carry a `referrer`. **Popbrain injects the `clickId`
+into it on every click — you do not hardcode it.**
 
-So your campaign's Play Store link must carry the Popbrain click id inside
-`referrer`. Recommended form:
+Recommended target URL (replace the package name):
 
 ```
-https://play.google.com/store/apps/details?id=com.your.app&referrer=65a1b2c3d4e5f60718293a4b
+https://play.google.com/store/apps/details?id=com.your.app&referrer=utm_source%3Dpopbrain
 ```
 
-The `referrer` value may be:
+After a click, Popbrain turns it into
+`...&referrer=utm_source%3Dpopbrain%26utm_clickId%3D<clickId>%26clickId%3D<clickId>`,
+and the app receives `utm_source=popbrain&utm_clickId=<clickId>&clickId=<clickId>`.
 
-| `referrer` value | Captured click id |
-| --- | --- |
-| `65a1b2c3d4e5f60718293a4b` (bare 24-hex id) | ✅ that id |
-| `clickId%3D65a1b2c3d4e5f60718293a4b` (url-encoded `clickId=<id>`) | ✅ that id |
-| `utm_source%3Dpopbrain%26clickId%3D65a1b2c3...` (encoded params) | ✅ the `clickId` value |
-| `utm_source=google-play&utm_medium=organic` (no click id) | — organic, no report |
+| Target URL `referrer` | App receives | Counted |
+| --- | --- | --- |
+| `utm_source%3Dpopbrain` | `utm_source=popbrain&clickId=…` | ✅ Yes (recommended) |
+| `clickId%3D{CLICK_ID}` (url-encoded `clickId=<id>`) | `clickId=…` | ✅ Yes |
+| `{CLICK_ID}` (bare 24-hex id) | the bare clickId | ✅ Yes |
+| (no `referrer`) | `utm_source=google-play&utm_medium=organic` | ❌ No — looks organic |
+| `market://…`, a short link or your own redirect | `referrer` usually lost | ❌ Not supported |
 
 Rules for the `referrer` value:
 
-- It must contain a **24-character hexadecimal** Popbrain click id (bare, or as
-  `clickId=<id>` / `click_id=<id>`).
-- **URL-encode** it in the store URL (`=` → `%3D`, `&` → `%26`).
-- Max 20 extra key/value pairs; keys ≤ 60 chars, values ≤ 400 chars.
+- **URL-encode** it: write `=` as `%3D` and `&` as `%26`, else Play cuts the value
+  at the first `&` and drops the rest.
+- Don't hardcode your own `clickId` / `click_id` / `utm_clickId` — Popbrain sets them.
+- At most 20 extra key/value pairs; keys ≤ 60 chars, values ≤ 400 chars.
 
 Without a valid click id the install is treated as **organic** and nothing is
 sent to the server.
