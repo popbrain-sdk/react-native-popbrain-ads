@@ -11,10 +11,14 @@ exposes a small JS API to send conversion events and read the captured click id.
 
 ## Install
 
-From GitHub:
+```sh
+npm install react-native-popbrain-ads
+```
+
+Or from GitHub (pin a tag):
 
 ```sh
-npm install github:popbrain-sdk/react-native-popbrain-ads
+npm install github:popbrain-sdk/react-native-popbrain-ads#3.0.3
 ```
 
 Then rebuild the Android app:
